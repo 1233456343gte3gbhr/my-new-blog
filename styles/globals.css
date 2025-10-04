@@ -461,4 +461,105 @@ footer {
 .post-content p {
   color: var(--light-slate);
   font-size: 0.9rem;
+}/* Add these styles to the end of your styles/globals.css file */
+
+.post-container {
+  padding-top: 80px; /* Space for the fixed navbar */
+}
+
+.post-header {
+  text-align: center;
+  padding: 4rem 2rem;
+  background-color: #0f223e;
+}
+
+.post-title {
+  font-size: 3.5rem;
+  color: var(--light-color);
+  margin-bottom: 1rem;
+}
+
+.post-meta {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--light-slate);
+  margin-bottom: 1rem;
+}
+
+.post-categories {
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.post-category-badge {
+  background-color: var(--primary-color);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+}
+
+.post-main-image-wrapper {
+  width: 100%;
+  max-height: 600px;
+  overflow: hidden;
+}
+
+.post-main-image-wrapper img {
+    width: 100%;
+}
+
+.post-body-container {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+  display: flex;
+  justify-content: center;
+}
+
+.post-body {
+  max-width: 720px; /* Optimal reading width */
+  line-height: 1.8;
+  font-size: 1.1rem;
+  color: var(--light-slate);
+}
+
+.post-body h2 {
+  font-size: 2rem;
+  color: var(--light-color);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--primary-color);
+  padding-bottom: 0.5rem;
+}
+
+.post-body p {
+  margin-bottom: 1.5rem;
+}
+
+.post-body a {
+  color: var(--primary-color);
+  text-decoration: underline;
+}
+
+.post-body blockquote {
+  border-right: 4px solid var(--primary-color);
+  padding-right: 1rem;
+  margin-right: 1rem;
+  color: var(--light-color);
+  font-style: italic;
+}
+
+/* For larger screens */
+@media(max-width: 768px) {
+    .post-title {
+        font-size: 2.5rem;
+    }
+}.view-all-container {
+  text-align: center;
+  margin-top: -2rem;
+  padding-bottom: 4rem;
 }

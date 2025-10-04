@@ -1,67 +1,83 @@
 // In pages/post/[slug].js
-
-import { client, urlFor } from '../../lib/sanity'; // نستدعي أدوات الاتصال
+import { client, urlFor } from '../../lib/sanity';
 import Image from 'next/image';
-import { PortableText } from '@portabletext/react'; // سنقوم بتثبيت هذه الأداة
+import { PortableText } from '@portabletext/react';
 import Head from 'next/head';
-import Navbar from '../../components/Navbar'; // نستدعي القائمة
-import Footer from '../../components/Footer'; // نستدعي التذييل
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import { format } from 'date-fns';
 
-// 1. هذه الدالة تخبر Next.js بكل الصفحات التي يجب بناؤها
 export async function getStaticPaths() {
   const posts = await client.fetch(`*[_type == "post"]{'slug': slug.current}`);
-  
   const paths = posts.map((post) => ({
     params: { slug: post.slug },
   }));
-
   return { paths, fallback: 'blocking' };
 }
 
-// 2. هذه الدالة تجلب بيانات كل صفحة على حدة
 export async function getStaticProps({ params }) {
   const post = await client.fetch(`
     *[_type == "post" && slug.current == $slug][0]{
       ...,
-      author->
+      author->,
+      "categories": categories[]->title
     }
   `, {
     slug: params.slug,
   });
-
-  return { props: { post } };
+  return { props: { post }, revalidate: 60 };
 }
 
-// 3. هذا هو المكون الذي يعرض الصفحة
 export default function PostPage({ post }) {
-  if (!post) return <div>جاري تحميل المنشور...</div>;
+  if (!post) return <div>Loading...</div>;
 
   return (
     <>
       <Head>
         <title>{post.title}</title>
+        <meta name="description" content={`اقرأ المقالة الكاملة بعنوان: ${post.title}`} />
       </Head>
       
       <Navbar />
       
-      <main className="container" style={{ paddingTop: '10rem', paddingBottom: '5rem' }}>
-        <article>
-          <h1>{post.title}</h1>
-          <p>بواسطة: {post.author?.name || 'غير معروف'} </p>
-          
+      <main>
+        <article className="post-container">
+          {/* Post Header */}
+          <header className="post-header">
+            <div className="container">
+              <div className="post-categories">
+                {post.categories?.map((category) => (
+                  <span key={category} className="post-category-badge">{category}</span>
+                ))}
+              </div>
+              <h1 className="post-title">{post.title}</h1>
+              <div className="post-meta">
+                <p>بواسطة: {post.author?.name || 'غير معروف'}</p>
+                <span>&bull;</span>
+                <p>{format(new Date(post.publishedAt), 'd MMMM, yyyy')}</p>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Image */}
           {post.mainImage && (
-            <div style={{ margin: '2rem 0', position: 'relative', width: '100%', height: '400px' }}>
+            <div className="post-main-image-wrapper">
               <Image 
-                src={urlFor(post.mainImage).url()}
+                src={urlFor(post.mainImage).width(1200).height(600).url()}
                 alt={post.title}
-                layout="fill"
-                objectFit="cover"
+                width={1200}
+                height={600}
+                priority={true} // Makes the main image load faster
+                style={{ objectFit: 'cover' }}
               />
             </div>
           )}
 
-          <div className="post-body">
-            <PortableText value={post.body} />
+          {/* Post Body */}
+          <div className="post-body-container container">
+            <div className="post-body">
+              <PortableText value={post.body} />
+            </div>
           </div>
 
         </article>
